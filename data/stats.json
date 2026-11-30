@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-23",
+  "asOf": "2026-11-30",
   "months": [
     {
       "month": "2024-01",
@@ -139,9 +139,9 @@
     }
   ],
   "lastYear": {
-    "commits": 3089,
-    "prs": 359,
-    "private": 3775,
+    "commits": 3643,
+    "prs": 527,
+    "private": 4416,
     "repos": [
       {
         "owner": "pandazki",
@@ -151,12 +151,12 @@
       {
         "owner": "pandazki",
         "name": "pneuma-framework",
-        "commits": 639
+        "commits": 735
       },
       {
         "owner": "pandazki",
         "name": "pneuma-space",
-        "commits": 456
+        "commits": 597
       },
       {
         "owner": "nemori-ai",
@@ -167,6 +167,16 @@
         "owner": "pandazki",
         "name": "pneuma-craft",
         "commits": 147
+      },
+      {
+        "owner": "pandazki",
+        "name": "agent-app-governance",
+        "commits": 143
+      },
+      {
+        "owner": "pandazki",
+        "name": "pneuma-base",
+        "commits": 125
       },
       {
         "owner": "pandazki",
@@ -182,6 +192,11 @@
         "owner": "nemori-ai",
         "name": "fold-skill",
         "commits": 70
+      },
+      {
+        "owner": "nemori-ai",
+        "name": "omne-harness-lite",
+        "commits": 60
       },
       {
         "owner": "Shanda-Group-Ltd",
@@ -204,19 +219,14 @@
         "commits": 10
       },
       {
-        "owner": "pandazki",
-        "name": "lumina",
-        "commits": 10
-      },
-      {
         "owner": "nemori-ai",
         "name": "cc-master",
         "commits": 9
       },
       {
-        "owner": "nemori-ai",
-        "name": "omne-harness-lite",
-        "commits": 4
+        "owner": "LLM-Evaluation-s-Always-Fatiguing",
+        "name": "leaf-next",
+        "commits": 3
       },
       {
         "owner": "pandazki",
@@ -224,8 +234,8 @@
         "commits": 3
       },
       {
-        "owner": "LLM-Evaluation-s-Always-Fatiguing",
-        "name": "leaf-next",
+        "owner": "nemori-ai",
+        "name": "omne-time-machine",
         "commits": 3
       },
       {
