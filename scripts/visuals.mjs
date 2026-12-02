@@ -1281,11 +1281,11 @@ function renderSpace(theme) {
   });
 }
 
-// ---------- pneuma-base: sessions index the work by time, the library indexes it by thing ----------
+// ---------- pneuma-base: from each artifact back to the agent task; plugins decide how the library is run ----------
 
 function renderBase(theme) {
   const t = THEMES[theme];
-  const W = 880, H = 296, D = 24;
+  const W = 880, H = 256, D = 24;
   const L = new Loop(D);
   const A = [];
   const bg = theme === 'dark' ? '#0d1117' : '#ffffff';
@@ -1301,15 +1301,17 @@ function renderBase(theme) {
   };
   const dot = (pts, color, t0, t1) => el('circle', { cx: 0, cy: 0, r: 2.5, fill: color, ...hide, class: 'a', style: L.along(pts, t0, t1, t1 + 0.05) });
   const pop = t0 => ({ class: 'a pop', style: L.on([[[0, t0], 'opacity:0;transform:scale(.4)'], [[t0 + 0.3, D], 'opacity:1;transform:scale(1)']]) });
-  const tag = (x, y, s, ws) => g(win(ws), el('rect', { x, y: y - 11, width: r1(textW(s, 11) + 8), height: 15, rx: 2, fill: bg, stroke: t.line }) + lbl(x + 4, y, s, { fill: t.fg }));
+  const ring = (x, y, w, h, t0, color) => el('rect', { x: x - 3, y: y - 3, width: w + 6, height: h + 6, rx: 4, stroke: color, strokeWidth: 1.5, ...hide, class: 'a pop',
+    style: L.on([[[0, t0], 'opacity:0;transform:scale(.9)'], [t0 + 0.2, 'opacity:1;transform:scale(1)'], [[t0 + 0.8, D], 'opacity:0;transform:scale(1.05)']]) });
+  const tag = (x, y, s, ws) => g(win(ws), el('rect', { x: r1(x), y: y - 11, width: r1(textW(s, 11) + 8), height: 15, rx: 2, fill: bg, stroke: t.line }) + lbl(x + 4, y, s, { fill: t.fg }));
 
   A.push(text(856, 14, 'illustrative', { size: 11, fill: t.faint, anchor: 'end' }));
 
   // ---- sessions, by time: one lane per actor, a playhead, spans that grow under it ----
-  const LX0 = 120, LX1 = 620, tx = s => r1(LX0 + (s - 0.4) * 21);
-  const YOU = { y: 52, n: 'you', c: t.sand, tc: t.sandText }, CC = { y: 74, n: 'claude-code', c: t.ember, tc: t.emberText }, CX = { y: 96, n: 'codex', c: t.ember, tc: t.emberText };
+  const LX0 = 136, LX1 = 620, tx = s => r1(LX0 + (s - 0.4) * 21);
+  const YOU = { y: 52, n: 'you', c: t.sand, tc: t.sandText }, CC = { y: 74, n: 'claude-code', c: t.ember, tc: t.emberText }, PS = { y: 96, n: 'pneuma-skills', c: t.ember, tc: t.emberText };
   A.push(rich(24, 30, [['sessions', t.fg], [' · by time', t.faint]]));
-  [YOU, CC, CX].forEach(l => A.push(
+  [YOU, CC, PS].forEach(l => A.push(
     el('circle', { cx: 28, cy: l.y - 4, r: 3.5, fill: l.c }), lbl(37, l.y, l.n, { fill: l.tc }),
     el('path', { d: `M${LX0},${l.y - 4}H${LX1}`, stroke: t.line, strokeDasharray: '1 3' })));
   A.push(el('path', { d: 'M0,38V102', stroke: t.faint, strokeDasharray: '2 2', ...hide, class: 'a', style: L.along([[tx(0.4), 0], [tx(22.6), 0]], 0.4, 22.6, 22.6) }));
@@ -1317,110 +1319,122 @@ function renderBase(theme) {
     const x = tx(t0), w = Math.max(4, r1(tx(t1) - x));
     A.push(el('rect', { x, y: l.y - 8, width: w, height: 8, rx: 2, fill: l.c, class: 'a grow',
       style: L.on([[[0, t0], 'opacity:0;transform:scaleX(.05)'], [t0 + 0.05, 'opacity:1;transform:scaleX(.05);animation-timing-function:linear'], [[t1, D], 'opacity:1;transform:scaleX(1)']]) }));
-    A.push(lbl(x + w + 6, l.y, s, { fill: t.muted, ...L.sh(Math.max(t0 + 0.15, t1 - 0.1)) }));
+    if (s) A.push(lbl(x + w + 6, l.y, s, { fill: t.muted, ...L.sh(Math.max(t0 + 0.15, t1 - 0.1)) }));
     return { x, w, y: l.y };
   };
   const spanHi = (sp, ws) => A.push(el('rect', { x: sp.x - 2, y: sp.y - 10, width: sp.w + 4, height: 12, rx: 3, stroke: t.fg, strokeWidth: 1.25, ...win(ws) }));
 
-  // ---- the library, by thing: an ordinary folder ----
-  A.push(rich(24, 130, [['library', t.fg], [' · by thing', t.faint]]));
-  A.push(el('rect', { x: 116, y: 138, width: 508, height: 124, rx: 4, stroke: t.line }));
-  A.push(lbl(24, 170, 'items', { fill: t.muted }), lbl(24, 236, 'noise', { fill: t.muted }));
-  const TY = 146, TW = 126, TH = 40;
-  const tile = (x, name, by, l) => ({ x, name, by, l, c: x + TW / 2 });
-  const report = tile(128, 'report.pdf', 'imported by you', YOU), brief = tile(266, 'brief.md', 'by claude-code', CC), site = tile(404, 'site/', 'by codex', CX);
+  // ---- the library, by artifact: items, and the plugins that decide how it is run ----
+  A.push(rich(24, 130, [['library', t.fg], [' · by artifact', t.faint]]));
+  A.push(el('rect', { x: 128, y: 138, width: 496, height: 104, rx: 4, stroke: t.line }));
+  A.push(lbl(24, 170, 'items', { fill: t.muted }), lbl(24, 228, 'plugins', { fill: t.muted }));
+  const TY = 146, TH = 40;
+  const tile = (x, w, name, by, l) => ({ x, w, name, by, l, c: x + w / 2 });
+  const report = tile(140, 126, 'report.pdf', 'imported by you', YOU), deck = tile(280, 150, 'deck/', 'from pneuma-skills', PS);
   const curve = (x1, y1, x2, y2) => [[x1, y1], [x1, y1 + 30], [x2, y2 - 30], [x2, y2]];
   const dPath = ([a, b, c, d]) => `M${r1(a[0])},${a[1]}C${r1(b[0])},${b[1]} ${r1(c[0])},${c[1]} ${r1(d[0])},${d[1]}`;
-  // an item arrives from the session that made it; the edge stays, so every item points back to its session
   const make = (k, sx, t0, t1) => {
     const cv = curve(sx, k.l.y, k.c, TY);
     A.push(el('path', { d: dPath(cv), stroke: t.line, ...L.sh(t1) }));
     A.push(dot(bezPoints(...cv, 16), k.l.c, t0, t1));
     return dPath(cv);
   };
-  // a session reads an item: a dot goes up from the item to the lane
-  const read = (k, l, s, t0, t1) => A.push(dot(bezPoints(...curve(tx(s), l.y, k.c, TY), 16).reverse(), t.ember, t0, t1));
-  const tileHi = (k, ws) => A.push(el('rect', { x: k.x, y: TY, width: TW, height: TH, rx: 3, stroke: t.fg, strokeWidth: 1.25, ...win(ws) }));
-  const drawTile = (k, ta) => A.push(g(pop(ta),
-    el('rect', { x: k.x, y: TY, width: TW, height: TH, rx: 3, fill: bg, stroke: t.line })
+  const tileHi = (k, ws) => A.push(el('rect', { x: k.x, y: TY, width: k.w, height: TH, rx: 3, stroke: t.fg, strokeWidth: 1.25, ...win(ws) }));
+  const drawTile = (k, ta, extra = '') => A.push(g(pop(ta),
+    el('rect', { x: k.x, y: TY, width: k.w, height: TH, rx: 3, fill: bg, stroke: t.line })
     + el('circle', { cx: k.x + 11, cy: TY + 13, r: 3, fill: k.l.c })
-    + lbl(k.x + 20, TY + 17, k.name, { fill: t.fg }) + lbl(k.x + 11, TY + 32, k.by, { fill: t.muted })));
-  const unread = (k, o) => A.push(el('circle', { cx: k.x + TW - 10, cy: TY + 10, r: 2.5, fill: t.ember, ...o }));
-  // "based on": an arrow across the gap, from the newer item back to its source
-  const basedOn = (from, to) => `M${from.x - 1},${TY + 20}H${to.x + TW + 2}m3,-3l-3,3l3,3`;
+    + lbl(k.x + 20, TY + 17, k.name, { fill: t.fg }) + lbl(k.x + 11, TY + 32, k.by, { fill: t.muted }) + extra));
+  const basedOn = (from, to) => `M${from.x - 1},${TY + 20}H${to.x + to.w + 2}m3,-3l-3,3l3,3`;
+
+  // plugins: what is on is solid, what is off is dashed; marks arrives later, designed by an agent
+  const PL = [['provenance', true], ['versions', false], ['deploy', true], ['sync', false], ['pneuma-skills', true], ['marks', true]];
+  let px = 140;
+  const chips = PL.map(([n, on]) => { const c = { n, on, x: px, w: r1(textW(n, 11) + 18) }; px = r1(px + c.w + 6); return c; });
+  const MK = chips.at(-1); MK.c = r1(MK.x + MK.w / 2);
+  const chip = (c, on) => el('rect', { x: c.x, y: 216, width: c.w, height: 16, rx: 3, stroke: on ? t.muted : t.line, strokeDasharray: on ? undefined : '2 2' })
+    + el('circle', { cx: c.x + 7, cy: 224, r: 2.2, fill: on ? t.muted : undefined, stroke: on ? undefined : t.faint })
+    + lbl(c.x + 13, 228, c.n, { fill: on ? (c === MK ? t.emberText : t.fg) : t.faint });
+  chips.slice(0, -1).forEach(c => A.push(chip(c, c.on)));
 
   // you import a file
   const sImport = span(YOU, 0.8, 1.4, 'import');
   const eReport = make(report, tx(1.1), 0.9, 1.5);
-  // claude-code, session 41: reads report.pdf, makes brief.md
-  const s41 = span(CC, 3.0, 6.4, 'session 41');
-  read(report, CC, 3.7, 3.3, 3.8); tileHi(report, [[3.1, 3.8]]);
-  const eBrief = make(brief, tx(5.2), 5.0, 5.6);
-  // codex, session 42: reads brief.md, makes site/
-  const s42 = span(CX, 7.0, 10.4, 'session 42');
-  read(brief, CX, 7.8, 7.4, 7.9); tileHi(brief, [[7.2, 7.9]]);
-  const eSite = make(site, tx(9.4), 9.2, 9.8);
-  A.push(el('path', { d: basedOn(brief, report), stroke: t.muted, ...L.sh(5.7) }), el('path', { d: basedOn(site, brief), stroke: t.muted, ...L.sh(9.9) }));
-  drawTile(report, 1.5); drawTile(brief, 5.6); drawTile(site, 9.8);
-  unread(brief, L.sh(5.7)); unread(site, win([[9.9, 11.8]]));
-  A.push(tag(brief.x, TY - 6, 'based on report.pdf', [[5.8, 7.0]]), tag(site.x, TY - 6, 'based on brief.md', [[10.0, 11.1]]));
-  A.push(tag(brief.x + TW - 54, TY + TH + 16, 'unread', [[5.8, 7.0]]));
-  A.push(lbl(site.x, 202, 'deployable', { fill: t.muted, ...hide, ...L.sh(10.0, 16.6) }), lbl(site.x, 202, 'published → pneuma-space', { fill: t.muted, ...L.sh(16.8) }));
+  // a pneuma-skills slide session reads it and makes a deck
+  const sSlide = span(PS, 2.4, 6.0, 'slide');
+  A.push(dot(bezPoints(...curve(tx(3.4), PS.y, report.c, TY), 16).reverse(), t.ember, 2.9, 3.4)); tileHi(report, [[2.7, 3.4]]);
+  const eDeck = make(deck, tx(5.2), 5.0, 5.6);
+  A.push(el('path', { d: basedOn(deck, report), stroke: t.muted, ...L.sh(5.7) }));
+  drawTile(report, 1.5);
+  drawTile(deck, 5.6, [0, 1, 2, 3].map(i => el('rect', { x: deck.x + 62 + i * 20, y: TY + 7, width: 16, height: 10, rx: 1, fill: t.soft, stroke: t.line })).join(''));
+  A.push(tag(deck.x, TY - 6, 'based on report.pdf', [[5.8, 7.0]]));
 
-  // you open site/: the reverse index, walked back to the start
-  span(YOU, 11.3, 11.7, 'open site/');
-  A.push(dot(bezPoints([tx(11.5), YOU.y], [tx(11.5), 92], [site.c, 122], [site.c, TY + 14], 16), t.sand, 11.3, 11.9));
-  A.push(el('rect', { x: site.x - 3, y: TY - 3, width: TW + 6, height: TH + 6, rx: 4, stroke: t.sand, strokeWidth: 1.5, ...hide, class: 'a pop',
-    style: L.on([[[0, 11.9], 'opacity:0;transform:scale(.9)'], [12.1, 'opacity:1;transform:scale(1)'], [[12.7, D], 'opacity:0;transform:scale(1.04)']]) }));
-  const CHAIN = [[12.0, site, eSite, s42], [12.4, brief, eBrief, s41], [12.8, report, eReport, sImport]];
+  // claude-code designs a management strategy as a plugin; enabling it is your call
+  span(CC, 6.4, 9.0, 'writes plugin marks');
+  const toMarks = x0 => [[x0, 0], [x0, 118], [MK.c, 112], [MK.c, 216]];
+  A.push(dot(bezPoints(...toMarks(tx(7.8)).map((p, i) => i ? p : [p[0], CC.y]), 16), t.ember, 7.4, 8.0));
+  A.push(g({ ...win([[8.0, 9.9]], 0.25) }, chip(MK, false)), g(pop(9.9), chip(MK, true)));
+  const tagR = s => MK.x + MK.w - textW(s, 11) - 8;
+  A.push(tag(tagR('designed by claude-code'), 208, 'designed by claude-code', [[8.1, 8.8]]), tag(tagR('asks you to enable it'), 208, 'asks you to enable it', [[8.9, 9.8]]));
+  span(YOU, 9.2, 9.5, 'enable');
+  A.push(dot(bezPoints(...toMarks(tx(9.4)).map((p, i) => i ? p : [p[0], YOU.y]), 16), t.sand, 9.3, 9.9));
+  A.push(ring(MK.x, 216, MK.w, 16, 9.9, t.sand));
+
+  // you open deck/: from the artifact back to the task that made it
+  span(YOU, 12.4, 12.7, 'open');
+  A.push(dot(bezPoints([tx(12.55), YOU.y], [tx(12.55), 100], [deck.c, 120], [deck.c, TY + 14], 16), t.sand, 12.4, 12.9));
+  A.push(ring(deck.x, TY, deck.w, TH, 12.9, t.sand));
+  const CHAIN = [[13.0, deck, eDeck, sSlide], [13.4, report, eReport, sImport]];
   CHAIN.forEach(([t0, k, e, sp], i) => {
-    const ws = [[t0, 13.9]];
+    const ws = [[t0, 15.0]];
     tileHi(k, ws); spanHi(sp, ws);
     A.push(el('path', { d: e, stroke: t.muted, strokeWidth: 1.5, ...win(ws) }));
-    if (i) A.push(el('path', { d: basedOn(CHAIN[i - 1][1], k), stroke: t.fg, strokeWidth: 1.5, ...win(ws) }));
+    if (i) A.push(el('path', { d: basedOn(deck, report), stroke: t.fg, strokeWidth: 1.5, ...win(ws) }));
   });
 
-  // codex tries to publish: that decides for the owner, so it becomes a request; you allow it
-  span(CX, 14.6, 15.0, 'publish site/ → ask');
-  A.push(dot([[tx(15.0), CX.y - 4], [632, CX.y - 4], [640, CX.y + 4], [640, 194]], t.ember, 15.0, 15.5));
-  span(YOU, 15.8, 16.2, 'allow publish');
-  A.push(dot([[tx(16.2), YOU.y - 4], [632, YOU.y - 4], [640, YOU.y + 4], [640, 213], [652, 213]], t.sand, 16.0, 16.5));
-
-  // noise: a React clone with its dependencies sits in the folder throughout; a session's start never walks it
-  A.push(el('rect', { x: 128, y: 212, width: 484, height: 40, rx: 3, fill: 'url(#nz)', stroke: t.line, strokeDasharray: '3 2' }),
-    el('rect', { x: 134, y: 217, width: 206, height: 31, rx: 2, fill: bg }),
-    rich(140, 229, [['vendor/react/', t.fg], [' · 86,161 files', t.muted]]), lbl(140, 243, 'not reported, never walked'));
-  span(CC, 17.8, 20.4, 'session 43');
-  [report, brief, site].forEach((k, i) => {
-    A.push(dot(bezPoints(...curve(tx(18.4), CC.y, k.c, TY), 16), t.ember, 18.3 + i * 0.06, 18.8 + i * 0.06));
-    tileHi(k, [[18.8 + i * 0.06, 19.5]]);
-  });
-  A.push(rich(116, 284, [['start', t.fg], [' · 0.12 s · under 2 KB · same as an empty library', t.muted]], L.sh(19.2)));
-
-  // ---- the side panel: recent activity, then the opened item's provenance and the request ----
+  // resume: the same session picks the deck back up
+  span(YOU, 15.2, 15.5, 'resume');
   const PX = 648;
-  A.push(lbl(PX, 30, 'recent activity', { fill: t.fg, ...hide, ...L.sh(0.4, 11.2) }));
-  [[1.6, 'you', t.sandText, ' imported report.pdf'], [5.7, 'claude-code', t.emberText, ' made brief.md'], [9.9, 'codex', t.emberText, ' made site/']]
-    .forEach(([t0, who, c, what], k) => A.push(rich(PX, 52 + k * 14, [[who, c], [what, t.muted]], { ...hide, ...L.sh(t0, 11.2) })));
-  A.push(rich(PX, 30, [['provenance', t.fg], [' · site/', t.faint]], L.sh(11.9)));
-  const PROV = [
-    [12.0, 52, [['site/', t.fg]]], [12.0, 66, [['by ', t.muted], ['codex', t.emberText], [' · session 42', t.muted]]], [12.0, 80, [['"a page from the brief"', t.faint]]],
-    [12.4, 98, [['based on ', t.faint], ['brief.md', t.fg]]], [12.4, 112, [['by ', t.muted], ['claude-code', t.emberText], [' · session 41', t.muted]]], [12.4, 126, [['"summarise the report"', t.faint]]],
-    [12.8, 144, [['based on ', t.faint], ['report.pdf', t.fg]]], [12.8, 158, [['imported by ', t.muted], ['you', t.sandText]]],
-  ];
-  PROV.forEach(([t0, y, parts]) => A.push(rich(PX, y, parts, L.sh(t0))));
-  A.push(lbl(PX, 182, 'requests', { fill: t.fg, ...L.sh(15.3) }));
-  A.push(rich(PX, 198, [['codex', t.emberText], [' · publish site/', t.fg]], L.sh(15.4)));
-  A.push(g(win([[15.5, 16.5]]), el('rect', { x: PX, y: 205, width: 46, height: 15, rx: 3, stroke: t.sand }) + lbl(PX + 23, 216, 'allow', { anchor: 'middle', fill: t.sandText })));
-  A.push(el('rect', { x: PX, y: 205, width: 46, height: 15, rx: 3, fill: t.sand, ...hide, class: 'a pop',
-    style: L.on([[[0, 16.45], 'opacity:0;transform:scale(1)'], [16.55, 'opacity:.9;transform:scale(1.08)'], [[16.9, D], 'opacity:0;transform:scale(1)']]) }));
-  A.push(rich(PX, 216, [['allowed by ', t.muted], ['you', t.sandText]], L.sh(16.7)));
-  A.push(el('circle', { cx: PX + 3, cy: 280, r: 2.5, fill: t.ember }), lbl(PX + 11, 284, 'unread'));
+  A.push(dot([[tx(15.35), YOU.y - 4], [632, YOU.y - 4], [640, YOU.y + 4], [640, 127], [646, 127]], t.sand, 15.2, 15.6));
+  span(PS, 15.9, 17.9, 'resumed');
+  A.push(el('path', { d: `M${tx(6.0)},${PS.y}Q${r1((tx(6.0) + tx(15.9)) / 2)},${PS.y + 18} ${tx(15.9)},${PS.y}`, stroke: t.ember, strokeDasharray: '2 3', ...L.sh(15.9) }));
+  A.push(tag(r1((tx(6.0) + tx(15.9)) / 2 - 42), PS.y + 26, 'same session', [[16.0, 17.4]]));
+  A.push(dot(bezPoints(...curve(tx(16.8), PS.y, deck.c, TY), 16), t.ember, 16.6, 17.1));
+  tileHi(deck, [[17.1, 17.8]]); A.push(tag(deck.x, TY - 6, 'edited · same session', [[17.1, 18.2]]));
 
-  const defs = `<pattern id="nz" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="${t.faint}" fill-opacity="${theme === 'dark' ? 0.45 : 0.4}"/></pattern>`;
+  // a later session reads the library's rules, marks included, and follows them
+  span(CC, 18.2, 20.4, 'session 43');
+  A.push(dot([[640, 216], [640, 78], [632, CC.y - 4], [tx(18.6), CC.y - 4]], t.ember, 18.4, 19.0));
+  A.push(dot(bezPoints(...curve(tx(19.4), CC.y, deck.c, TY), 16), t.ember, 19.2, 19.7));
+  tileHi(deck, [[19.7, 20.3]]);
+  A.push(el('circle', { cx: deck.x + 3, cy: 199, r: 2.5, fill: t.ember, ...L.sh(19.8) }),
+    rich(deck.x + 11, 203, [['mark', t.emberText], [' · slide 3 figures unchecked', t.muted]], L.sh(19.8)));
+
+  // ---- the side panel: recent activity, then the opened artifact's provenance; the library's rules below ----
+  A.push(lbl(PX, 30, 'recent activity', { fill: t.fg, ...hide, ...L.sh(0.4, 12.2) }));
+  [[1.6, 'you', t.sandText, ' imported report.pdf'], [5.7, 'pneuma-skills', t.emberText, ' made deck/'], [8.3, 'claude-code', t.emberText, ' wrote plugin marks'], [10.0, 'you', t.sandText, ' enabled marks']]
+    .forEach(([t0, who, c, what], k) => A.push(rich(PX, 52 + k * 14, [[who, c], [what, t.muted]], { ...hide, ...L.sh(t0, 12.2) })));
+  A.push(rich(PX, 30, [['provenance', t.fg], [' · deck/', t.faint]], L.sh(12.9)));
+  [
+    [13.0, 52, [['deck/', t.fg], [' · 4 slides', t.faint]]], [13.0, 66, [['pneuma-skills', t.emberText], [' · slide mode', t.muted]]], [13.0, 80, [['"a launch deck from the report"', t.faint]]],
+    [13.4, 98, [['based on ', t.faint], ['report.pdf', t.fg]]], [13.4, 112, [['imported by ', t.muted], ['you', t.sandText]]],
+  ].forEach(([t0, y, parts]) => A.push(rich(PX, y, parts, L.sh(t0))));
+  const RS = 'resume in pneuma-skills', rw = r1(textW(RS, 11) + 12);
+  A.push(g(win([[13.8, 15.6]]), el('rect', { x: PX, y: 119, width: rw, height: 15, rx: 3, stroke: t.sand }) + lbl(PX + 6, 130, RS, { fill: t.sandText })));
+  A.push(el('rect', { x: PX, y: 119, width: rw, height: 15, rx: 3, fill: t.sand, ...hide, class: 'a pop',
+    style: L.on([[[0, 15.55], 'opacity:0;transform:scale(1)'], [15.65, 'opacity:.9;transform:scale(1.05)'], [[16.0, D], 'opacity:0;transform:scale(1)']]) }));
+  A.push(rich(PX, 130, [['resumed', t.fg], [' · same session', t.muted]], L.sh(15.8)));
+
+  A.push(rich(PX, 160, [['PNEUMA-BASE.md', t.fg], [' · read first', t.faint]]));
+  const RULES = [['provenance', ' · record the source'], ['deploy', ' · agents only declare'], ['pneuma-skills', ' · collects works'], ['marks', ' · notes for later agents']];
+  RULES.forEach(([n, r], k) => {
+    const y = 178 + k * 14, mk = n === 'marks';
+    A.push(rich(PX, y, [[n, mk ? t.emberText : t.fg], [r, t.muted]], mk ? L.sh(10.1) : {}));
+  });
+  A.push(el('rect', { x: PX - 4, y: 178 + 3 * 14 - 11, width: 206, height: 15, rx: 2, stroke: t.fg, strokeWidth: 1.25, ...win([[10.1, 11.2], [18.3, 19.2]]) }));
+
   return svg({
-    w: W, h: H, title: 'Pneuma Base: a library you share with your agents', defs,
-    desc: 'Illustrative. The top half shows sessions by time: one lane each for you, claude-code and codex, with a playhead and session spans that grow under it. The bottom half shows the library by thing: an ordinary folder of items. You import report.pdf. Claude-code, in session 41, reads it and makes brief.md, which arrives marked unread and based on report.pdf. Codex, in session 42, reads brief.md and makes site/, a deployable directory based on brief.md. Every item keeps an edge back to the session that made it. You open site/, and its provenance walks back along the chain: made by codex in session 42, based on brief.md, made by claude-code in session 41, based on report.pdf, imported by you. Codex then tries to publish site/; that decides for the owner, so it becomes a request, and you allow it, and site/ is published to pneuma-space. Finally a React clone with its dependencies, 86,161 files, lands in the folder as noise: it is not reported and never walked, and a new session\'s start reads only the registered items, in 0.12 s and under 2 KB, the same as an empty library.',
+    w: W, h: H, title: 'Pneuma Base: from each artifact back to the agent task',
+    desc: 'Illustrative. The top half shows sessions by time, one lane each for you, claude-code and pneuma-skills, with a playhead and session spans that grow under it. The bottom half shows the library by artifact: its items, and a row of plugins that decide how the library is run, with provenance, deploy and pneuma-skills on and versions and sync off. You import report.pdf. A pneuma-skills slide session reads it and makes deck/, based on report.pdf. Claude-code then writes a plugin, marks, as its own management strategy; it arrives off and asks you to enable it, and once you do, its rule, notes for later agents, is written into PNEUMA-BASE.md, the description every agent reads first. You open deck/, and its provenance walks back from the artifact: made in a pneuma-skills slide session, based on report.pdf, imported by you. You resume that session from the deck; the same pneuma-skills session picks up again on the timeline and edits the deck. A later claude-code session reads PNEUMA-BASE.md, marks included, and follows the rule by leaving a mark on the deck: slide 3 figures unchecked.',
     css: css.join('') + L.css(), body: g(L.wrap(), A.join('')),
   });
 }

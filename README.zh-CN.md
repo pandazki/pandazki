@@ -12,7 +12,7 @@
   <img alt="Pneuma 的概念动画：封闭的 app 拆解成一张能力图，agent 的轨迹穿过其中，人在途中介入并改变路径，偏好沉淀下来；改动通过关卡后，fork 成几种不同形态的变体。" src="assets/pneuma-concept-light.svg" width="100%">
 </picture>
 
-Pneuma 家族是对 agent-native 时代软件形态的一次重构实验。当 agent 成为软件的主要执行者，分发、领域建模、变更治理、知识沉淀、资料溯源与应用承载都需要重新设计；每个仓库各自重写其中一层。
+Pneuma 家族是对 agent-native 时代软件形态的一次重构实验。当 agent 成为软件的主要执行者，分发、领域建模、变更治理、知识沉淀、持久化与应用承载都需要重新设计；每个仓库各自重写其中一层。
 
 #### [pneuma-skills](https://github.com/pandazki/pneuma-skills)
 
@@ -33,10 +33,14 @@ bunx pneuma-skills slide --workspace ./my-first-pneuma-slide
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/base-dark.svg">
-  <img alt="pneuma-base 的示意动画：上半部分是按时间展开的会话，你、claude-code、codex 各占一条泳道；下半部分是按东西组织的资料库。你导入一份报告，一个 agent 会话读了它写出摘要，另一个读了摘要做出网站，每个条目都连回产出它的那次会话。打开网站，溯源一路回到那份报告。agent 的发布变成一次请求，由你批准；文件夹里 86,161 个噪音文件从不被遍历，新会话 0.12 秒启动。" src="assets/base-light.svg" width="100%">
+  <img alt="pneuma-base 的示意动画：上半部分是按时间展开的会话，你、claude-code、pneuma-skills 各占一条泳道；下半部分是按产物组织的资料库，最下面一排是启用或停用的插件。pneuma-skills 的幻灯片会话依据导入的报告做出一套 deck。claude-code 写了一个插件 marks 并请求启用，你启用后，它的规则写进 PNEUMA-BASE.md。你打开 deck，溯源回到产出它的会话，并从 deck 回到那次会话接着做。之后的会话读到规则，在 deck 上留下标记。" src="assets/base-light.svg" width="100%">
 </picture>
 
-你和 agent 共用的资料库——会话按时间记下一件事，库按"东西"记下同一件事。它是一个普通的文件夹，每个条目都记着来自哪次会话、依据了什么；库只做确定性的事，不摘要、不分类、不替人决定什么值得留。命令行是能力全集，Mac 应用与 MCP 都是它的交互面；替主人做决定的命令（启用插件、发布）对 agent 一律转为请求，由人批准。噪音不计成本：库里放进一整个装好依赖的 React 仓库（86,161 个文件），agent 的一次 `start` 仍是 0.12 秒，和空库一样。
+Agent 的持久化空间——agent 做出的东西今天只有两个去处：会话结束就消失的上下文，或碰巧所在的项目目录。下一次会话、换一个 agent，都不知道以前做过什么、放在了哪里。
+
+Pneuma Base 给 agent 一个自己的资料库：一个会说明自己的普通文件夹。会话按时间记录工作，资料库按产物记录同一份工作，每件 Artifact 都回得到产出它的那次任务：为了什么、哪个 agent 做的、依据了哪些资料。资料库只做确定性的记录，怎么管理交给插件：溯源、版本、同步、部署各是一个插件，各自把规则写进文件夹的自述，agent 读到就照做；agent 可以写新插件来定义自己的管理办法，人选择启用哪些。
+
+比如在 Pneuma Skills 里做的一套幻灯片，可以连同产出它的会话一起收进资料库。几周后从这套幻灯片出发，能看到它出自哪个项目、哪次会话，并回到那次会话接着改。
 
 #### [pneuma-knowledge-compiler](https://github.com/pandazki/pneuma-knowledge-compiler)
 
