@@ -12,7 +12,7 @@
   <img alt="A concept animation for Pneuma: a sealed app comes apart into a capability graph, an agent trace runs through it, a person steps in and bends its path, preferences settle along the base, and after a gate the result forks into differently shaped variants." src="assets/pneuma-concept-light.svg" width="100%">
 </picture>
 
-The Pneuma family is an experiment in re-architecting software for the agent-native era. Once agents do most of the execution, distribution, domain modelling, change governance, knowledge and hosting all have to be redesigned; each repository rebuilds one of those layers.
+The Pneuma family is an experiment in re-architecting software for the agent-native era. Once agents do most of the execution, distribution, domain modelling, change governance, knowledge, provenance and hosting all have to be redesigned; each repository rebuilds one of those layers.
 
 #### [pneuma-skills](https://github.com/pandazki/pneuma-skills)
 
@@ -28,6 +28,15 @@ The collaboration isn't a black box either. Agents work in files on disk; Pneuma
 ```bash
 bunx pneuma-skills slide --workspace ./my-first-pneuma-slide
 ```
+
+#### [pneuma-base](https://github.com/pandazki/pneuma-base)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/base-dark.svg">
+  <img alt="An illustrative run of pneuma-base: sessions run by time in lanes for you, claude-code and codex, while the library below holds the same work by thing. You import a report; one agent session reads it and makes a brief, another reads the brief and makes a site, and every item keeps an edge back to the session that made it. Opening the site walks its provenance back to the report. The agent's publish becomes a request that you allow, and the 86,161 files of noise in the folder are never walked: a new session starts in 0.12 s." src="assets/base-light.svg" width="100%">
+</picture>
+
+A library you share with your agents — a session indexes work by time; the library indexes the same work by thing. It is an ordinary folder, and every item records the session it came from and what it was based on. The library only does what is deterministic: it never summarises, classifies or decides what is worth keeping. The command line is the full capability set, and the Mac app and MCP are surfaces of it; commands that decide for the owner, such as enabling a plugin or publishing, become requests when an agent runs them. Noise costs nothing: with a React clone and its dependencies inside (86,161 files), an agent's `start` takes 0.12 s, the same as an empty library.
 
 #### [pneuma-knowledge-compiler](https://github.com/pandazki/pneuma-knowledge-compiler)
 

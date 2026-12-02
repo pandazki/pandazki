@@ -12,7 +12,7 @@
   <img alt="Pneuma 的概念动画：封闭的 app 拆解成一张能力图，agent 的轨迹穿过其中，人在途中介入并改变路径，偏好沉淀下来；改动通过关卡后，fork 成几种不同形态的变体。" src="assets/pneuma-concept-light.svg" width="100%">
 </picture>
 
-Pneuma 家族是对 agent-native 时代软件形态的一次重构实验。当 agent 成为软件的主要执行者，分发、领域建模、变更治理、知识沉淀与应用承载都需要重新设计；每个仓库各自重写其中一层。
+Pneuma 家族是对 agent-native 时代软件形态的一次重构实验。当 agent 成为软件的主要执行者，分发、领域建模、变更治理、知识沉淀、资料溯源与应用承载都需要重新设计；每个仓库各自重写其中一层。
 
 #### [pneuma-skills](https://github.com/pandazki/pneuma-skills)
 
@@ -28,6 +28,15 @@ Pneuma 家族是对 agent-native 时代软件形态的一次重构实验。当 a
 ```bash
 bunx pneuma-skills slide --workspace ./my-first-pneuma-slide
 ```
+
+#### [pneuma-base](https://github.com/pandazki/pneuma-base)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/base-dark.svg">
+  <img alt="pneuma-base 的示意动画：上半部分是按时间展开的会话，你、claude-code、codex 各占一条泳道；下半部分是按东西组织的资料库。你导入一份报告，一个 agent 会话读了它写出摘要，另一个读了摘要做出网站，每个条目都连回产出它的那次会话。打开网站，溯源一路回到那份报告。agent 的发布变成一次请求，由你批准；文件夹里 86,161 个噪音文件从不被遍历，新会话 0.12 秒启动。" src="assets/base-light.svg" width="100%">
+</picture>
+
+你和 agent 共用的资料库——会话按时间记下一件事，库按"东西"记下同一件事。它是一个普通的文件夹，每个条目都记着来自哪次会话、依据了什么；库只做确定性的事，不摘要、不分类、不替人决定什么值得留。命令行是能力全集，Mac 应用与 MCP 都是它的交互面；替主人做决定的命令（启用插件、发布）对 agent 一律转为请求，由人批准。噪音不计成本：库里放进一整个装好依赖的 React 仓库（86,161 个文件），agent 的一次 `start` 仍是 0.12 秒，和空库一样。
 
 #### [pneuma-knowledge-compiler](https://github.com/pandazki/pneuma-knowledge-compiler)
 
