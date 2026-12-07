@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-30",
+  "asOf": "2026-12-07",
   "months": [
     {
       "month": "2024-01",
@@ -91,7 +91,7 @@
     },
     {
       "month": "2025-11",
-      "total": 72
+      "total": 68
     },
     {
       "month": "2025-12",
@@ -136,17 +136,21 @@
     {
       "month": "2026-10",
       "total": 1417
+    },
+    {
+      "month": "2026-11",
+      "total": 3413
     }
   ],
   "lastYear": {
-    "commits": 3643,
-    "prs": 527,
-    "private": 4416,
+    "commits": 3872,
+    "prs": 650,
+    "private": 4589,
     "repos": [
       {
         "owner": "pandazki",
         "name": "pneuma-skills",
-        "commits": 1155
+        "commits": 1159
       },
       {
         "owner": "pandazki",
@@ -164,6 +168,16 @@
         "commits": 259
       },
       {
+        "owner": "nemori-ai",
+        "name": "omne-harness-lite",
+        "commits": 213
+      },
+      {
+        "owner": "pandazki",
+        "name": "pneuma-base",
+        "commits": 165
+      },
+      {
         "owner": "pandazki",
         "name": "pneuma-craft",
         "commits": 147
@@ -175,13 +189,8 @@
       },
       {
         "owner": "pandazki",
-        "name": "pneuma-base",
-        "commits": 125
-      },
-      {
-        "owner": "pandazki",
         "name": "pneuma-knowledge-compiler",
-        "commits": 105
+        "commits": 109
       },
       {
         "owner": "pandazki",
@@ -192,11 +201,6 @@
         "owner": "nemori-ai",
         "name": "fold-skill",
         "commits": 70
-      },
-      {
-        "owner": "nemori-ai",
-        "name": "omne-harness-lite",
-        "commits": 60
       },
       {
         "owner": "Shanda-Group-Ltd",
@@ -210,8 +214,13 @@
       },
       {
         "owner": "pandazki",
+        "name": "vibe-skills",
+        "commits": 18
+      },
+      {
+        "owner": "pandazki",
         "name": "pandazki",
-        "commits": 11
+        "commits": 13
       },
       {
         "owner": "pandazki",
@@ -224,14 +233,9 @@
         "commits": 9
       },
       {
-        "owner": "LLM-Evaluation-s-Always-Fatiguing",
-        "name": "leaf-next",
-        "commits": 3
-      },
-      {
-        "owner": "pandazki",
-        "name": "pneuma-mode-gallery",
-        "commits": 3
+        "owner": "nemori-ai",
+        "name": "omne-desktop-skins",
+        "commits": 9
       },
       {
         "owner": "nemori-ai",
@@ -240,12 +244,17 @@
       },
       {
         "owner": "pandazki",
-        "name": "pneuma-mode-e2e-test",
-        "commits": 1
+        "name": "pneuma-mode-gallery",
+        "commits": 3
+      },
+      {
+        "owner": "LLM-Evaluation-s-Always-Fatiguing",
+        "name": "leaf-next",
+        "commits": 3
       },
       {
         "owner": "pandazki",
-        "name": "vibe-skills",
+        "name": "pneuma-mode-e2e-test",
         "commits": 1
       }
     ]
