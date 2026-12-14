@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-07",
+  "asOf": "2026-12-14",
   "months": [
     {
       "month": "2024-01",
@@ -143,14 +143,14 @@
     }
   ],
   "lastYear": {
-    "commits": 3872,
-    "prs": 650,
-    "private": 4589,
+    "commits": 3913,
+    "prs": 665,
+    "private": 4533,
     "repos": [
       {
         "owner": "pandazki",
         "name": "pneuma-skills",
-        "commits": 1159
+        "commits": 1168
       },
       {
         "owner": "pandazki",
@@ -160,7 +160,7 @@
       {
         "owner": "pandazki",
         "name": "pneuma-space",
-        "commits": 597
+        "commits": 612
       },
       {
         "owner": "nemori-ai",
@@ -175,7 +175,7 @@
       {
         "owner": "pandazki",
         "name": "pneuma-base",
-        "commits": 165
+        "commits": 170
       },
       {
         "owner": "pandazki",
@@ -215,12 +215,17 @@
       {
         "owner": "pandazki",
         "name": "vibe-skills",
-        "commits": 18
+        "commits": 19
       },
       {
         "owner": "pandazki",
         "name": "pandazki",
         "commits": 13
+      },
+      {
+        "owner": "pandazki",
+        "name": "gpt-live-lip-sync",
+        "commits": 11
       },
       {
         "owner": "pandazki",
